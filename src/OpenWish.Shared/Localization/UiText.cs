@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Resources;
+using OpenWish.Shared.Models;
 
 namespace OpenWish.Shared.Localization;
 
@@ -58,6 +59,25 @@ public static class UiText
         amount.ToString(includeCents ? "C" : "C0", Language == "uk" ? _ukrainianDollars : _englishDollars);
 
     public static string? Money(decimal? amount) => amount.HasValue ? Money(amount.Value) : null;
+
+    public static string Money(decimal amount, string? currency, bool includeCents = true)
+    {
+        var code = Currencies.Stored(currency);
+        if (code == Currencies.Legacy)
+        {
+            return Money(amount, includeCents);
+        }
+
+        var culture = CultureInfo.GetCultureInfo(Language == "uk" ? UkrainianCulture : EnglishCulture);
+        var digits = includeCents ? Currencies.Digits(code) : 0;
+        return $"{amount.ToString($"N{digits}", culture)} {code}";
+    }
+
+    public static string? Money(decimal? amount, string? currency) =>
+        amount.HasValue ? Money(amount.Value, currency) : null;
+
+    public static string MoneyTotals(IReadOnlyList<CurrencyTotal> totals, string? emptyCurrency) =>
+        totals.Count == 0 ? Money(0m, emptyCurrency) : string.Join(" · ", totals.Select(total => Money(total.Amount, total.Currency)));
 
     public static string Plural(string key, int count)
     {

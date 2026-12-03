@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using OpenWish.Shared.Localization;
 using OpenWish.Shared.Models;
 
 namespace OpenWish.Web.Client.Components.Wishlist;
@@ -16,6 +17,7 @@ public sealed class IdeaFieldsValidator : ComponentBase, IDisposable
     private ValidationMessageStore? _messages;
 
     [CascadingParameter] public EditContext? CurrentEditContext { get; set; }
+    [Inject] private CurrencySettings CurrencyOptions { get; set; } = null!;
 
     protected override void OnParametersSet()
     {
@@ -45,9 +47,18 @@ public sealed class IdeaFieldsValidator : ComponentBase, IDisposable
             _messages.Add(_editContext.Field(nameof(WishlistItemModel.Name)), NameRequiredMessage);
         }
 
+        var priceField = _editContext.Field(nameof(WishlistItemModel.Price));
         if (item.Price < 0)
         {
-            _messages.Add(_editContext.Field(nameof(WishlistItemModel.Price)), NegativePriceMessage);
+            _messages.Add(priceField, NegativePriceMessage);
+        }
+        else if (item.Price > Currencies.MaximumAmount)
+        {
+            _messages.Add(priceField, UiText.Get("Money.AmountTooLarge"));
+        }
+        else if (item.Price is { } amount && Currencies.Round(amount, item.PriceCurrency ?? CurrencyOptions.DefaultCurrency) != amount)
+        {
+            _messages.Add(priceField, UiText.Get("Money.DecimalPlaces", Currencies.Digits(item.PriceCurrency ?? CurrencyOptions.DefaultCurrency)));
         }
     }
 
@@ -60,6 +71,10 @@ public sealed class IdeaFieldsValidator : ComponentBase, IDisposable
         }
 
         _messages.Clear(e.FieldIdentifier);
+        if (e.FieldIdentifier.FieldName == nameof(WishlistItemModel.PriceCurrency))
+        {
+            _messages.Clear(_editContext.Field(nameof(WishlistItemModel.Price)));
+        }
         _editContext.NotifyValidationStateChanged();
     }
 

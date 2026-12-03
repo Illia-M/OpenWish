@@ -60,7 +60,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Event>()
             .Property(e => e.Budget)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
 
         modelBuilder.Entity<Event>()
             .Property(e => e.GiftExchangeStyle)
@@ -100,7 +100,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<GiftExchange>()
             .Property(e => e.Budget)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
 
         modelBuilder.Entity<GiftExchange>()
             .HasOne(ge => ge.Giver)
@@ -109,7 +109,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<WishlistItem>()
             .Property(wli => wli.Price)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
+
+        modelBuilder.Entity<WishlistItem>().Property(item => item.PriceCurrency).HasMaxLength(3);
+        modelBuilder.Entity<Event>().Property(evt => evt.BudgetCurrency).HasMaxLength(3);
+        modelBuilder.Entity<GiftExchange>().Property(exchange => exchange.BudgetCurrency).HasMaxLength(3);
 
         modelBuilder.Entity<WishlistItem>()
             .Property(wli => wli.CreationRequestHash)
