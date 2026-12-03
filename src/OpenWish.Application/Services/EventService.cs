@@ -29,6 +29,7 @@ public class EventService(
     private readonly INotificationService _notificationService = notificationService;
     private readonly IAppEmailSender _emailSender = emailSender;
     private readonly string? _baseUri = openWishSettings.Value.BaseUri;
+    private readonly string _defaultCurrency = Currencies.Normalize(openWishSettings.Value.DefaultCurrency) ?? Currencies.Legacy;
     private readonly ILogger<EventService> _logger = logger;
 
     public async Task<bool> SendGuestAccessAsync(string eventPublicId, string participantPublicId, string ownerId)
@@ -124,7 +125,8 @@ public class EventService(
                     {
                         Type = "EventInvitationResponse",
                         NavigateTo = $"/events/{eventEntity.PublicId}"
-                    });
+                    },
+                    new NotificationText("EventAdded", eventEntity.CreatedBy?.UserName ?? "The organizer", eventEntity.Name));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -243,6 +245,7 @@ public class EventService(
         // Gift-exchange invitees choose between an account and private no-account access.
         eventModel.AllowGuestParticipants = eventModel.IsGiftExchange && eventModel.AllowGuestParticipants != false;
         var eventEntity = eventModel.ToEntity(creator);
+        eventEntity.BudgetCurrency = Currencies.Save(eventModel.Budget, null, _defaultCurrency);
         eventEntity.CreatedOn = DateTimeOffset.UtcNow;
 
         context.Events.Add(eventEntity);
@@ -514,6 +517,8 @@ public class EventService(
                 guest.GuestEmailSentOn = null;
             }
         }
+        existingEvent.BudgetCurrency = Currencies.Save(eventModel.Budget, null,
+            existingEvent.Budget.HasValue ? Currencies.Stored(existingEvent.BudgetCurrency) : _defaultCurrency);
         eventModel.ApplyTo(existingEvent);
         existingEvent.UpdatedOn = DateTimeOffset.UtcNow;
 
@@ -695,7 +700,8 @@ public class EventService(
             "Event Invitation",
             $"You've been invited to the event: {eventEntity.Name}",
             "EventInvite",
-            BuildEventInvitationAction(eventEntity.PublicId, eventUser.Id));
+            BuildEventInvitationAction(eventEntity.PublicId, eventUser.Id),
+            new NotificationText("EventInvitation", eventEntity.Name));
 
         // Send email notification
         var inviter = await context.Users.FindAsync(inviterId);
@@ -851,7 +857,8 @@ public class EventService(
                 {
                     Type = "EventInvitationResponse",
                     NavigateTo = $"/events/{eventUser.Event.PublicId}"
-                });
+                },
+                new NotificationText("EventInvitationAccepted", userName, eventUser.Event.Name));
         }
         else
         {
@@ -1039,7 +1046,8 @@ public class EventService(
                 "Event Invitation Reminder",
                 $"Reminder: You've been invited to the event: {eventUser.Event.Name}",
                 "EventInvite",
-                BuildEventInvitationAction(eventUser.Event.PublicId, eventUser.Id));
+                BuildEventInvitationAction(eventUser.Event.PublicId, eventUser.Id),
+                new NotificationText("EventInvitationReminder", eventUser.Event.Name));
         }
         else if (eventUser.InviteeEmail != null)
         {
@@ -1199,6 +1207,7 @@ public class EventService(
             CopiedFromEvent = source,
             IsRecurring = true,
             Budget = source.Budget,
+            BudgetCurrency = source.BudgetCurrency,
             IsGiftExchange = source.IsGiftExchange,
             GiftExchangeStyle = NormalizeGiftExchangeStyle(source.GiftExchangeStyle),
             UseGiftBoxReveal = source.UseGiftBoxReveal,
@@ -1285,7 +1294,8 @@ public class EventService(
                     "Event Invitation",
                     $"You've been invited to the event: {copy.Name}",
                     "EventInvite",
-                    BuildEventInvitationAction(copy.PublicId, eventUser.Id));
+                    BuildEventInvitationAction(copy.PublicId, eventUser.Id),
+                    new NotificationText("EventInvitation", copy.Name));
                 await _emailSender.SendEventInviteEmailAsync(
                     invitee.Email ?? string.Empty, inviterName, copy.Name, $"{baseUri}/events/{copy.PublicId}");
             }
@@ -1467,6 +1477,7 @@ public class EventService(
                 Image = reservation.WishlistItem.Image,
                 WhereToBuy = reservation.WishlistItem.WhereToBuy,
                 Price = reservation.WishlistItem.Price,
+                PriceCurrency = reservation.WishlistItem.PriceCurrency,
                 WishlistName = wishlist.Name,
                 WishlistPublicId = wishlist.PublicId,
                 WishlistOwnerId = wishlist.OwnerId,
@@ -1757,6 +1768,7 @@ public class EventService(
                 IsAnonymous = false,
                 ReceiverPreferences = string.Empty,
                 Budget = eventEntity.Budget,
+                BudgetCurrency = eventEntity.BudgetCurrency,
                 CreatedOn = DateTimeOffset.UtcNow,
                 UpdatedOn = DateTimeOffset.UtcNow
             };
@@ -1811,7 +1823,10 @@ public class EventService(
                         eventEntity.UseGiftBoxReveal
                             ? $"Your match for {eventEntity.Name} is ready. Open your gift to see who you're shopping for."
                             : $"Your gift exchange recipient for {eventEntity.Name} is {receiverName}!",
-                        "GiftExchangeDrawn");
+                        "GiftExchangeDrawn",
+                        text: eventEntity.UseGiftBoxReveal
+                            ? new NotificationText("DrawPrivate", eventEntity.Name)
+                            : new NotificationText("DrawOpen", eventEntity.Name, receiverName));
                 }
                 if (!string.IsNullOrWhiteSpace(email))
                 {
@@ -1966,7 +1981,8 @@ public class EventService(
                         userId,
                         "Gift Exchange Reset",
                         $"The gift exchange for {eventEntity.Name} has been reset.",
-                        "GiftExchangeReset");
+                        "GiftExchangeReset",
+                        text: new NotificationText("DrawReset", eventEntity.Name));
                 }
             }
         }

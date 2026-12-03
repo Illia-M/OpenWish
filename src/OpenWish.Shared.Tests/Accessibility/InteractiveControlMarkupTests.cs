@@ -124,7 +124,8 @@ public class InteractiveControlMarkupTests
         Assert.DoesNotContain("option.querySelector('input[name=\"wishlist\"]').disabled", script, StringComparison.Ordinal);
         Assert.Contains("'enhancedload'", initializer, StringComparison.Ordinal);
         Assert.Contains("data-copy-feedback=\"mcp-copy-status\"", page, StringComparison.Ordinal);
-        Assert.Contains("Could not copy. Select the address", script, StringComparison.Ordinal);
+        Assert.Contains("button.dataset.copyError", script, StringComparison.Ordinal);
+        Assert.Contains("data-copy-error=\"Could not copy. Select the address", page, StringComparison.Ordinal);
         var pageCss = ReadComponent("OpenWish.Web", "Components", "Account", "Pages", "Manage", "ConnectedApps.razor.css");
         Assert.Contains(".connected-apps-copy-status:empty {\n    margin: 0;", pageCss, StringComparison.Ordinal);
         Assert.Contains("scroll-margin-top: 5rem;", pageCss, StringComparison.Ordinal);
@@ -310,15 +311,15 @@ public class InteractiveControlMarkupTests
         Assert.Contains("aria-pressed=\"@(BudgetFilterActive ? \"true\" : \"false\")\"", markup, StringComparison.Ordinal);
         Assert.Contains("ToggleBudgetFilter", markup, StringComparison.Ordinal);
         Assert.Contains("protected override void OnParametersSet()", markup, StringComparison.Ordinal);
-        Assert.Contains("string.Equals(_appliedBudgetQuery, BudgetQuery", markup, StringComparison.Ordinal);
+        Assert.Contains("_appliedBudgetQuery == (BudgetQuery, BudgetCurrencyQuery)", markup, StringComparison.Ordinal);
         Assert.Contains("ApplyBudgetQuery();", markup, StringComparison.Ordinal);
         Assert.Contains("BudgetFilterActive = HasBudget && PricedItemCount > 0;", markup, StringComparison.Ordinal);
         Assert.Contains("!HasBudget && SortBy == \"budget\"", markup, StringComparison.Ordinal);
         Assert.Contains("Budget=\"ValidBudget\"", markup, StringComparison.Ordinal);
-        Assert.Contains("filtered.Where(item => item.Price is { } price && price <= budget)", markup, StringComparison.Ordinal);
+        Assert.Contains("filtered.Where(item => CanComparePrice(item) && item.Price <= budget)", markup, StringComparison.Ordinal);
         Assert.Contains("Budget fit", markup, StringComparison.Ordinal);
         Assert.Contains("@if (HasBudget)", markup, StringComparison.Ordinal);
-        Assert.Contains("GetBudgetSortOrder", markup, StringComparison.Ordinal);
+        Assert.Contains("OrderBy(item => !CanComparePrice(item))", markup, StringComparison.Ordinal);
         Assert.Contains("Within budget", markup, StringComparison.Ordinal);
         Assert.Contains("Price not set", markup, StringComparison.Ordinal);
         Assert.Contains("<th>Budget</th>", listMarkup, StringComparison.Ordinal);
@@ -369,7 +370,7 @@ public class InteractiveControlMarkupTests
         Assert.Contains("id=\"wishlist-item-form\"", modal, StringComparison.Ordinal);
         Assert.Contains("type=\"submit\" form=\"wishlist-item-form\"", modal, StringComparison.Ordinal);
         Assert.Contains("data-label=\"Description\"", list, StringComparison.Ordinal);
-        Assert.Contains("gift options for @item.Name", list, StringComparison.Ordinal);
+        Assert.Contains("gift options for {item.Name}", list, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -529,7 +530,7 @@ public class InteractiveControlMarkupTests
         var markup = ReadComponent("OpenWish.Web.Client", "Components", "Event", "PendingInvitations.razor");
 
         Assert.Contains("aria-controls=\"decline-invitation-@invitation.PublicId\"", markup, StringComparison.Ordinal);
-        Assert.Contains("aria-label=\"Confirm declining @(invitation.Event?.Name ?? \"this event\")\"", markup, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Confirm declining @invitation.Event?.Name ?? UiText.Get(\"Web.ThisEvent\")\"", markup, StringComparison.Ordinal);
         Assert.Contains("aria-expanded=\"true\"", markup, StringComparison.Ordinal);
         Assert.Contains("Keep invitation", markup, StringComparison.Ordinal);
         Assert.Contains("<span>Declining...</span>", markup, StringComparison.Ordinal);
@@ -773,7 +774,7 @@ public class InteractiveControlMarkupTests
         Assert.Contains("@attributes=\"InputAttributes\"", importerMarkup, StringComparison.Ordinal);
         var seedIndex = importerMarkup.IndexOf("var seed = ProductImport.SeedLink(Model, link);", StringComparison.Ordinal);
         Assert.InRange(seedIndex, 0, importerMarkup.IndexOf("await ProductService.TryScrapeProductFromUrl", StringComparison.Ordinal));
-        Assert.Contains("ProductImport.Apply(Model, link, product, seed)", importerMarkup, StringComparison.Ordinal);
+        Assert.Contains("ProductImport.Apply(Model, link, product, seed, CurrencyOptions.DefaultCurrency)", importerMarkup, StringComparison.Ordinal);
         var imageErrorHandler = importerMarkup[importerMarkup.IndexOf("private async Task HandleImageError()", StringComparison.Ordinal)..];
         Assert.Contains("@if (RendererInfo.IsInteractive && !string.IsNullOrWhiteSpace(Model.Image) && !_imageFailed)", importerMarkup, StringComparison.Ordinal);
         Assert.Contains("var isNewItem = !IsSavedItem;", imageErrorHandler, StringComparison.Ordinal);
@@ -846,7 +847,9 @@ public class InteractiveControlMarkupTests
         Assert.Contains("<label for=\"dashboard-quick-add\" class=\"quick-add-label\">", home, StringComparison.Ordinal);
         Assert.Contains("method=\"get\" action=\"/add\"", home, StringComparison.Ordinal);
 
-        Assert.Contains("<link rel=\"manifest\" href=\"manifest.webmanifest\" />", app, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"manifest\"", app, StringComparison.Ordinal);
+        Assert.Contains("manifest.webmanifest", app, StringComparison.Ordinal);
+        Assert.Contains("manifest.uk.webmanifest", app, StringComparison.Ordinal);
         Assert.Contains("<link rel=\"apple-touch-icon\"", app, StringComparison.Ordinal);
         Assert.Contains("serviceWorker.register(\"service-worker.js\")", script, StringComparison.Ordinal);
         using var manifestJson = System.Text.Json.JsonDocument.Parse(manifest);
@@ -1395,11 +1398,13 @@ public class InteractiveControlMarkupTests
         var markup = ReadComponent("OpenWish.Web.Client", "Components", "Wishlist", "WishlistForm.razor");
         var styles = ReadComponent("OpenWish.Web.Client", "Components", "Wishlist", "WishlistForm.razor.css");
 
-        Assert.Equal(3, markup.Split(
+        Assert.Equal(4, markup.Split(
             "type=\"radio\" name=\"wishlist-visibility\"",
             StringSplitOptions.None).Length - 1);
-        Assert.Contains("checked=\"@(!Model.IsPrivate && !Model.IsFriendsOnly)\"", markup, StringComparison.Ordinal);
+        Assert.Contains("checked=\"@(!Model.IsPrivate && !Model.IsFriendsOnly && !Model.IsPublicByLink)\"", markup, StringComparison.Ordinal);
         Assert.Contains("@onchange=\"@(() => SetVisibility(true, false))\"", markup, StringComparison.Ordinal);
+        Assert.Contains("value=\"public-by-link\"", markup, StringComparison.Ordinal);
+        Assert.Contains("disabled=\"@(!Model.AllowGuestReservations)\"", markup, StringComparison.Ordinal);
         Assert.DoesNotContain("role=\"radio\"", markup, StringComparison.Ordinal);
         Assert.DoesNotContain("HandleVisibilityKeyDown", markup, StringComparison.Ordinal);
         Assert.Contains(".visibility-option:focus-within", styles, StringComparison.Ordinal);
@@ -1501,7 +1506,7 @@ public class InteractiveControlMarkupTests
         Assert.Contains("RecipientWishlistActionLabel", markup, StringComparison.Ordinal);
         Assert.Contains("?budget={budget.ToString(CultureInfo.InvariantCulture)}", markup, StringComparison.Ordinal);
         Assert.Contains("GiftBudget.IsValid(budget)", markup, StringComparison.Ordinal);
-        Assert.Contains("Shop within {budget:C} budget", markup, StringComparison.Ordinal);
+        Assert.Contains("UiText.Money(budget, _giftExchange.BudgetCurrency)", markup, StringComparison.Ordinal);
         Assert.True(
             markup.Split("href=\"@RecipientWishlistUrl\"", StringSplitOptions.None).Length >= 3,
             "Gift-match actions should preserve the budget for populated and empty recipient wishlists.");
@@ -1898,7 +1903,7 @@ public class InteractiveControlMarkupTests
         Assert.Contains("hidden data-password-toggle", markup, StringComparison.Ordinal);
         Assert.Contains("aria-controls=\"Input.Password Input.ConfirmPassword\"", markup, StringComparison.Ordinal);
         Assert.Contains("aria-pressed=\"false\"", markup, StringComparison.Ordinal);
-        Assert.Contains("Enter your password again to confirm it.", markup, StringComparison.Ordinal);
+        Assert.Contains("nameof(ValidationText.ConfirmPassword)", markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -2162,7 +2167,7 @@ public class InteractiveControlMarkupTests
     private static string ReadComponent(params string[] pathParts)
     {
         var solutionDirectory = FindSolutionDirectory();
-        return File.ReadAllText(Path.Combine([solutionDirectory, .. pathParts]));
+        return MarkupSource.Read(Path.Combine([solutionDirectory, .. pathParts]));
     }
 
     private static string FindSolutionDirectory()

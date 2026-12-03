@@ -18,6 +18,7 @@ public class Event : BaseEntity
     public ICollection<Wishlist> EventWishlists { get; set; } // Wishlists tied to the event
     public Event? CopiedFromEvent { get; set; } // Reference to a past event if copied
     public bool IsRecurring { get; set; } // Indicates if the event is recurring
+    public string? BudgetCurrency { get; set; }
     public decimal? Budget { get; set; } // Budget for the event
     public bool IsGiftExchange { get; set; } // Indicates if this event has Gift Exchange
     public string GiftExchangeStyle { get; set; } = "GiftExchange";

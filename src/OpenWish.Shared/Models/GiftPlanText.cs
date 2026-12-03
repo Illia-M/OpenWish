@@ -1,18 +1,18 @@
-using System.Globalization;
 using System.Text;
+using OpenWish.Shared.Localization;
 
 namespace OpenWish.Shared.Models;
 
 /// <summary>Formats the caller's still-to-buy gifts as a plain-text shopping list to take to the store.</summary>
 public static class GiftPlanText
 {
-    public static string Build(GiftPlanModel plan, DateTimeOffset now)
+    public static string Build(GiftPlanModel plan, DateTimeOffset now, string? defaultCurrency = null)
     {
-        var builder = new StringBuilder("Gift shopping list\n");
+        var builder = new StringBuilder(UiText.Get("Copy.GiftShoppingList")).Append('\n');
         var recipients = plan.GetRecipientsToBuy(now);
         if (recipients.Count == 0)
         {
-            return builder.Append("Nothing left to buy.\n").ToString();
+            return builder.Append(UiText.Get("Copy.NothingToBuy")).Append('\n').ToString();
         }
 
         foreach (var recipient in recipients)
@@ -20,38 +20,41 @@ public static class GiftPlanText
             AppendRecipient(builder.Append('\n'), recipient, now);
         }
 
-        builder.Append("\nEstimated to buy: ").Append(FormatPrice(plan.ToBuyTotal));
+        builder.Append('\n').Append(UiText.Get("Copy.EstimatedToBuy")).Append(UiText.MoneyTotals(plan.ToBuyTotals, defaultCurrency));
         if (recipients.Sum(recipient => recipient.UnpricedCount) is var unpriced and > 0)
         {
-            builder.Append(" (").Append(unpriced == 1 ? "1 gift has no price" : $"{unpriced} gifts have no price").Append(')');
+            builder.Append(" (").Append(UiText.Plural("Count.UnpricedGifts", unpriced)).Append(')');
         }
 
         return builder.Append('\n').ToString();
     }
 
     /// <summary>Formats one person's still-to-buy gifts, for shopping for them on their own.</summary>
-    public static string BuildForRecipient(GiftPlanRecipientModel recipient, DateTimeOffset now)
+    public static string BuildForRecipient(GiftPlanRecipientModel recipient, DateTimeOffset now, string? defaultCurrency = null)
     {
         var remaining = recipient with { Items = recipient.Items.Where(item => !item.IsPurchased).ToList() };
-        var builder = new StringBuilder("Gifts for ");
+        var builder = new StringBuilder(UiText.Get("Copy.GiftsFor", recipient.RecipientName));
         if (remaining.Items.Count == 0)
         {
-            return builder.Append(recipient.RecipientName).Append("\nNothing left to buy.\n").ToString();
+            return builder.Append('\n').Append(UiText.Get("Copy.NothingToBuy")).Append('\n').ToString();
         }
 
-        AppendRecipient(builder, remaining, now);
-        builder.Append("\nEstimated to buy: ").Append(FormatPrice(remaining.Total));
+        AppendRecipient(builder, remaining, now, includeName: false);
+        builder.Append('\n').Append(UiText.Get("Copy.EstimatedToBuy")).Append(UiText.MoneyTotals(remaining.Totals, defaultCurrency));
         if (remaining.UnpricedCount > 0)
         {
-            builder.Append(" (").Append(remaining.UnpricedCount == 1 ? "1 gift has no price" : $"{remaining.UnpricedCount} gifts have no price").Append(')');
+            builder.Append(" (").Append(UiText.Plural("Count.UnpricedGifts", remaining.UnpricedCount)).Append(')');
         }
 
         return builder.Append('\n').ToString();
     }
 
-    private static void AppendRecipient(StringBuilder builder, GiftPlanRecipientModel recipient, DateTimeOffset now)
+    private static void AppendRecipient(StringBuilder builder, GiftPlanRecipientModel recipient, DateTimeOffset now, bool includeName = true)
     {
-        builder.Append(recipient.RecipientName);
+        if (includeName)
+        {
+            builder.Append(recipient.RecipientName);
+        }
         if (recipient.GetNextOccasion(now) is { } occasion && !EventCountdown.IsPast(occasion, now))
         {
             builder.Append(" (").Append(EventCountdown.Badge(occasion, now).ToLowerInvariant()).Append(')');
@@ -63,7 +66,7 @@ public static class GiftPlanText
             builder.Append("- ").Append(item.ItemName);
             if (item.Price is { } price)
             {
-                builder.Append(" (").Append(FormatPrice(price)).Append(')');
+                builder.Append(" (").Append(UiText.Money(price, item.PriceCurrency)).Append(')');
             }
 
             if (!string.IsNullOrWhiteSpace(item.Url))
@@ -75,6 +78,4 @@ public static class GiftPlanText
         }
     }
 
-    // Matches the prices on the page, which use the current culture.
-    private static string FormatPrice(decimal price) => price.ToString("C", CultureInfo.CurrentCulture);
 }

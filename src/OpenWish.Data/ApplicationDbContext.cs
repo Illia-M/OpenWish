@@ -49,6 +49,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasIndex(w => w.PublicId)
             .IsUnique();
 
+        modelBuilder.Entity<Wishlist>().Property(w => w.PublicShareToken).HasMaxLength(64);
+        modelBuilder.Entity<Wishlist>().HasIndex(w => w.PublicShareToken).IsUnique();
+
         modelBuilder.Entity<Event>()
             .HasIndex(e => e.PublicId)
             .IsUnique();
@@ -60,7 +63,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Event>()
             .Property(e => e.Budget)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
 
         modelBuilder.Entity<Event>()
             .Property(e => e.GiftExchangeStyle)
@@ -100,7 +103,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<GiftExchange>()
             .Property(e => e.Budget)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
 
         modelBuilder.Entity<GiftExchange>()
             .HasOne(ge => ge.Giver)
@@ -109,7 +112,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<WishlistItem>()
             .Property(wli => wli.Price)
-            .HasColumnType("decimal(11,2)");
+            .HasColumnType("decimal(13,4)");
+
+        modelBuilder.Entity<WishlistItem>().Property(item => item.PriceCurrency).HasMaxLength(3);
+        modelBuilder.Entity<Event>().Property(evt => evt.BudgetCurrency).HasMaxLength(3);
+        modelBuilder.Entity<GiftExchange>().Property(exchange => exchange.BudgetCurrency).HasMaxLength(3);
 
         modelBuilder.Entity<WishlistItem>()
             .Property(wli => wli.CreationRequestHash)
@@ -441,6 +448,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .OnDelete(DeleteBehavior.NoAction);
 
         // Item reservations
+        modelBuilder.Entity<ItemReservation>().Property(r => r.GuestBrowserHash).HasMaxLength(64);
+        modelBuilder.Entity<ItemReservation>().Property(r => r.GuestDisplayName).HasMaxLength(80);
+        modelBuilder.Entity<ItemReservation>().ToTable(table => table.HasCheckConstraint(
+            "CK_ItemReservations_OneReserver",
+            """("UserId" IS NULL) <> ("GuestBrowserHash" IS NULL)"""));
+
         modelBuilder.Entity<ItemReservation>()
             .HasOne(ir => ir.User)
             .WithMany()

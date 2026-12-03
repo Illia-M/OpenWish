@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OpenWish.Data;
 using OpenWish.Data.Entities;
+using OpenWish.Shared.Localization;
 using OpenWish.Shared.Models;
 using OpenWish.Shared.Services;
 
@@ -9,7 +10,7 @@ namespace OpenWish.Application.Services;
 public class GiftPlanService(IDbContextFactory<ApplicationDbContext> contextFactory, IActivityService activityService) : IGiftPlanService
 {
     private const int HistoryAfterDays = 30;
-    private const string SharedListName = "Shared event list";
+    private static string SharedListName => UiText.Get("Web.SharedEventList");
 
     private readonly IDbContextFactory<ApplicationDbContext> _contextFactory = contextFactory;
     private readonly IActivityService _activityService = activityService;
@@ -54,9 +55,9 @@ public class GiftPlanService(IDbContextFactory<ApplicationDbContext> contextFact
                     (r.WishlistItem.Wishlist.Event.CreatedBy.Id == userId ||
                      r.WishlistItem.Wishlist.Event.EventUsers.Any(eu => !eu.Deleted && eu.Status == "Accepted" && eu.UserId == userId))
                     ? r.WishlistItem.Wishlist.Event.GiftExchanges
-                        .Where(g => !g.Deleted && g.GiverId == userId && g.ReceiverId == r.WishlistItem.Wishlist.OwnerId)
-                        .Select(g => g.Budget)
-                        .FirstOrDefault() ?? r.WishlistItem.Wishlist.Event.Budget
+                        .Where(g => !g.Deleted && g.GiverId == userId && g.ReceiverId == r.WishlistItem.Wishlist.OwnerId && g.Budget != null)
+                        .Select(g => new { g.Budget, g.BudgetCurrency })
+                        .FirstOrDefault() ?? new { r.WishlistItem.Wishlist.Event.Budget, r.WishlistItem.Wishlist.Event.BudgetCurrency }
                     : null
             })
             .ToListAsync();
@@ -88,6 +89,7 @@ public class GiftPlanService(IDbContextFactory<ApplicationDbContext> contextFact
                     ItemPublicId = row.Item.PublicId,
                     ItemName = row.Item.Name,
                     Price = row.Item.Price,
+                    PriceCurrency = row.Item.PriceCurrency,
                     Url = row.Item.Url,
                     Image = row.Item.Image,
                     WishlistName = row.Wishlist.Name,
@@ -95,7 +97,8 @@ public class GiftPlanService(IDbContextFactory<ApplicationDbContext> contextFact
                     EventName = row.EventName,
                     EventPublicId = row.EventPublicId,
                     EventDate = row.EventPublicId is not null ? row.EventDate : null,
-                    EventBudget = row.EventBudget,
+                    EventBudget = row.EventBudget?.Budget,
+                    EventBudgetCurrency = row.EventBudget?.BudgetCurrency,
                     ReservedOn = row.ReservationDate,
                     PurchasedOn = row.PurchasedOn,
                     WrappedOn = row.WrappedOn

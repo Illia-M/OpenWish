@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using OpenWish.Shared.Localization;
 using OpenWish.Shared.Models;
 using OpenWish.Shared.RequestModels;
 using OpenWish.Shared.Services;
@@ -35,6 +36,17 @@ public class WishlistHttpClientService(HttpClient httpClient) : IWishlistService
     {
         using var response = await _httpClient.PutAsJsonAsync($"{BaseUrl}/{Uri.EscapeDataString(publicId)}/archived", archived);
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<WishlistPublicLink> GetPublicLinkAsync(string publicId, string ownerId, bool replace = false)
+    {
+        var path = $"{BaseUrl}/{Uri.EscapeDataString(publicId)}/public-link";
+        using var response = replace
+            ? await _httpClient.PostAsJsonAsync(path, new { })
+            : await _httpClient.GetAsync(path);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<WishlistPublicLink>()
+            ?? throw new InvalidOperationException("Unable to deserialize the public link.");
     }
 
     public async Task<WishlistModel> UpdateWishlistAsync(int id, WishlistModel wishlist)
@@ -505,7 +517,7 @@ public class WishlistHttpClientService(HttpClient httpClient) : IWishlistService
             ? await response.Content.ReadAsStringAsync()
             : string.Empty;
         throw new HttpRequestException(
-            string.IsNullOrWhiteSpace(detail) ? "That change could not be saved. Refresh and try again." : detail.Trim('"'),
+            string.IsNullOrWhiteSpace(detail) ? UiText.Get("Web.ChangeNotSaved") : detail.Trim('"'),
             null,
             response.StatusCode);
     }

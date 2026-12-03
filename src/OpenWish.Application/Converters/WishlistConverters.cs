@@ -21,6 +21,9 @@ internal static class WishlistConverters
             EventId = wishlist.EventId,
             IsCollaborative = wishlist.IsCollaborative,
             IsArchived = wishlist.IsArchived,
+            IsPublicByLink = wishlist.PublicShareToken is not null,
+            AllowGuestReservations = wishlist.AllowGuestReservations,
+            AllowGuestPurchases = wishlist.AllowGuestPurchases,
             IsPrivate = wishlist.IsPrivate,
             IsFriendsOnly = wishlist.IsFriendsOnly,
             Items = wishlist.Items?.Select(item => item.ToModel()).ToList() ?? []
@@ -60,6 +63,7 @@ internal static class WishlistConverters
         Image = item.Image,
         Description = item.Description,
         Price = item.Price,
+        PriceCurrency = item.Price.HasValue ? Currencies.Stored(item.PriceCurrency) : null,
         WhereToBuy = item.WhereToBuy,
         WishlistId = item.WishlistId,
         IsPrivate = item.IsPrivate,
@@ -127,7 +131,7 @@ internal static class WishlistConverters
     {
         WishlistItemId = reservation.WishlistItemId,
         WishlistItem = reservation.WishlistItem?.ToModel(),
-        UserId = reservation.UserId,
+        UserId = reservation.UserId ?? string.Empty,
         User = reservation.User.ToModel(),
         ReservationDate = reservation.ReservationDate,
         IsAnonymous = reservation.IsAnonymous

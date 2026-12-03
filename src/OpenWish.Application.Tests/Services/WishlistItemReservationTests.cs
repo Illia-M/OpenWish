@@ -47,7 +47,7 @@ public class WishlistItemReservationTests
     }
 
     [Fact]
-    public async Task ReserveItemByPublicIdAsync_AllowsOwnerReservation()
+    public async Task ReserveItemByPublicIdAsync_RejectsOwnerReservation()
     {
         var factory = CreateFactory();
         string wishlistPublicId;
@@ -70,9 +70,10 @@ public class WishlistItemReservationTests
         }
 
         var service = CreateService(factory);
-        var result = await service.ReserveItemByPublicIdAsync(wishlistPublicId, itemId, "owner");
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.ReserveItemByPublicIdAsync(wishlistPublicId, itemId, "owner"));
 
-        Assert.True(result);
+        Assert.False(await service.IsItemReservedAsync(itemId));
     }
 
     [Fact]
