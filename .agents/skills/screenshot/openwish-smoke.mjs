@@ -1514,17 +1514,23 @@ async function verifyOwnerJourney(browser, manifest, results) {
       `Concurrent-delete comment creation returned ${commentResponse.status()}: ${await commentResponse.text()}`
     );
   }
-  const reservationResponse = await context.request.post(`${concurrentDeleteItemUrl}/reserve`, {
-    data: { isAnonymous: false }
-  });
-  if (!reservationResponse.ok()) {
-    throw new Error(
-      `Concurrent-delete reservation creation returned ${reservationResponse.status()}: ` +
-      `${await reservationResponse.text()}`
-    );
-  }
-  if (await reservationResponse.json() !== true) {
-    throw new Error("Concurrent-delete reservation creation did not reserve the item.");
+  const shopper = await browser.newContext();
+  try {
+    await login(shopper, "friend", friendEmail);
+    const reservationResponse = await shopper.request.post(`${concurrentDeleteItemUrl}/reserve`, {
+      data: { isAnonymous: false }
+    });
+    if (!reservationResponse.ok()) {
+      throw new Error(
+        `Concurrent-delete reservation creation returned ${reservationResponse.status()}: ` +
+        `${await reservationResponse.text()}`
+      );
+    }
+    if (await reservationResponse.json() !== true) {
+      throw new Error("Concurrent-delete reservation creation did not reserve the item.");
+    }
+  } finally {
+    await shopper.close();
   }
 
   const concurrentDeleteResponses = await Promise.all([
