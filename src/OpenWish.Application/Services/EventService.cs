@@ -124,7 +124,8 @@ public class EventService(
                     {
                         Type = "EventInvitationResponse",
                         NavigateTo = $"/events/{eventEntity.PublicId}"
-                    });
+                    },
+                    new NotificationText("EventAdded", eventEntity.CreatedBy?.UserName ?? "The organizer", eventEntity.Name));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -695,7 +696,8 @@ public class EventService(
             "Event Invitation",
             $"You've been invited to the event: {eventEntity.Name}",
             "EventInvite",
-            BuildEventInvitationAction(eventEntity.PublicId, eventUser.Id));
+            BuildEventInvitationAction(eventEntity.PublicId, eventUser.Id),
+            new NotificationText("EventInvitation", eventEntity.Name));
 
         // Send email notification
         var inviter = await context.Users.FindAsync(inviterId);
@@ -851,7 +853,8 @@ public class EventService(
                 {
                     Type = "EventInvitationResponse",
                     NavigateTo = $"/events/{eventUser.Event.PublicId}"
-                });
+                },
+                new NotificationText("EventInvitationAccepted", userName, eventUser.Event.Name));
         }
         else
         {
@@ -1039,7 +1042,8 @@ public class EventService(
                 "Event Invitation Reminder",
                 $"Reminder: You've been invited to the event: {eventUser.Event.Name}",
                 "EventInvite",
-                BuildEventInvitationAction(eventUser.Event.PublicId, eventUser.Id));
+                BuildEventInvitationAction(eventUser.Event.PublicId, eventUser.Id),
+                new NotificationText("EventInvitationReminder", eventUser.Event.Name));
         }
         else if (eventUser.InviteeEmail != null)
         {
@@ -1285,7 +1289,8 @@ public class EventService(
                     "Event Invitation",
                     $"You've been invited to the event: {copy.Name}",
                     "EventInvite",
-                    BuildEventInvitationAction(copy.PublicId, eventUser.Id));
+                    BuildEventInvitationAction(copy.PublicId, eventUser.Id),
+                    new NotificationText("EventInvitation", copy.Name));
                 await _emailSender.SendEventInviteEmailAsync(
                     invitee.Email ?? string.Empty, inviterName, copy.Name, $"{baseUri}/events/{copy.PublicId}");
             }
@@ -1811,7 +1816,10 @@ public class EventService(
                         eventEntity.UseGiftBoxReveal
                             ? $"Your match for {eventEntity.Name} is ready. Open your gift to see who you're shopping for."
                             : $"Your gift exchange recipient for {eventEntity.Name} is {receiverName}!",
-                        "GiftExchangeDrawn");
+                        "GiftExchangeDrawn",
+                        text: eventEntity.UseGiftBoxReveal
+                            ? new NotificationText("DrawPrivate", eventEntity.Name)
+                            : new NotificationText("DrawOpen", eventEntity.Name, receiverName));
                 }
                 if (!string.IsNullOrWhiteSpace(email))
                 {
@@ -1966,7 +1974,8 @@ public class EventService(
                         userId,
                         "Gift Exchange Reset",
                         $"The gift exchange for {eventEntity.Name} has been reset.",
-                        "GiftExchangeReset");
+                        "GiftExchangeReset",
+                        text: new NotificationText("DrawReset", eventEntity.Name));
                 }
             }
         }
