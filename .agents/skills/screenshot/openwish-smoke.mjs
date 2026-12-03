@@ -6678,10 +6678,7 @@ async function verifyConnectedAppFlow(browser, results, { assertions, listName, 
   await ideaGrid.scrollIntoViewIfNeeded();
   await ideaGrid.screenshot({ path: path.join(walkthroughDirectory, "connected-app-ideas.png") });
 
-  for (let attempt = 0; attempt < 100 && !await page.locator("#wishlist-item-dialog").isVisible(); attempt++) {
-    await page.getByRole("button", { name: "Edit Camel wool coat" }).first().click();
-    await page.waitForTimeout(100);
-  }
+  await page.getByRole("button", { name: "Edit Camel wool coat" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Edit item" });
   await dialog.getByText("keeps this idea in sync").waitFor({ state: "visible" }).catch(async error => {
     throw new Error(`${error.message}; Dialog: ${await page.locator("#wishlist-item-dialog").allTextContents()}; ${JSON.stringify(diagnostics)}`);
