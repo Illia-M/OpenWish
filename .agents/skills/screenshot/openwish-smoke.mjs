@@ -1220,6 +1220,7 @@ async function verifyOwnerJourney(browser, manifest, results) {
   if (await itemSearch.getAttribute("aria-controls") !== "wishlist-items") {
     throw new Error("Wishlist search does not identify the item results it filters.");
   }
+  await page.locator(".view-toggle button:enabled").first().waitFor({ state: "visible" });
   await itemSearch.fill("Dutch Oven");
   await page.getByRole("status").filter({ hasText: "1 of 3 wishlist items shown." })
     .waitFor({ state: "attached" });
