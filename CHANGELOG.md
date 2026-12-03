@@ -4,6 +4,37 @@ All notable user-facing changes to OpenWish are documented here.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-02
+
+### Added
+
+- Share a wishlist by public link so guests can open it without an OpenWish account.
+- Owners can enable guest reservations and let guests mark gifts as bought. Shopping status opens only when shoppers choose to see it, and stays hidden from signed-in owners.
+
+## [0.23.0] - 2026-12-02
+
+### Added
+
+- Choose a currency for each idea. OpenWish can fill in the shop's price and currency from product links, including links sent to Telegram.
+- Gift plans and reservations show totals for each currency.
+- Self-hosted instances can set a default currency for new prices and budgets.
+
+## [0.22.0] - 2026-12-02
+
+### Added
+
+- Ukrainian is available in the navigation. OpenWish detects your browser's
+  language on the first visit and remembers your selection.
+- Invitations, account emails, and gift exchange updates use the language of
+  the browser that sent them.
+
+## [0.21.4] - 2026-12-02
+
+### Changed
+
+- Wishlist API clients manage permissions through the sharing endpoints.
+  Wishlist create and update requests ignore inline permissions.
+
 ## [0.21.3] - 2026-11-22
 
 ### Changed

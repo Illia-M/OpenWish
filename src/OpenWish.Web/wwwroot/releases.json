@@ -1,5 +1,45 @@
 [
   {
+    "version": "0.24.0",
+    "date": "2026-12-02",
+    "title": "Public wishlist links",
+    "summary": "Share a wishlist with anyone who has the link, even if they don't have an OpenWish account.",
+    "highlights": [
+      "Choose Public by link, then copy or replace the link in your wishlist's sharing settings.",
+      "Let guests reserve gifts and mark them as bought. Guests can see shopping status when they choose to reveal it."
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "date": "2026-12-02",
+    "title": "Currencies for wishlists",
+    "summary": "Choose a currency for each idea and import currencies from supported product pages.",
+    "highlights": [
+      "Product links can fill in the shop's price and currency, including links sent to Telegram.",
+      "Gift plans show a subtotal for each currency."
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "date": "2026-12-02",
+    "title": "Ukrainian language support",
+    "summary": "Use OpenWish in Ukrainian or English.",
+    "highlights": [
+      "Choose Українська in the navigation to switch languages.",
+      "OpenWish uses your browser's language on your first visit and remembers your choice."
+    ]
+  },
+  {
+    "version": "0.21.4",
+    "date": "2026-12-02",
+    "title": "Wishlist permission updates",
+    "summary": "API clients manage wishlist permissions through the existing sharing endpoints.",
+    "highlights": [
+      "Wishlist create and update requests ignore inline permissions.",
+      "OpenWish now converts wishlist, event, and social data without the AutoMapper dependency."
+    ]
+  },
+  {
     "version": "0.21.3",
     "date": "2026-11-22",
     "title": "Faster interactive pages",
