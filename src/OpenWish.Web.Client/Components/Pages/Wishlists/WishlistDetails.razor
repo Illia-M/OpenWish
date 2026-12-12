@@ -1168,6 +1168,14 @@ else
         _items = items
             .Where(ShouldDisplayItem)
             .ToList();
+        RefreshPriceCurrencies();
+        MaxPrice = PriceCeiling;
+        ApplyBudgetQuery();
+    }
+
+    // Item adds, edits, and deletions can introduce or remove a currency, so rebuild the price-range choices after each.
+    private void RefreshPriceCurrencies()
+    {
         PriceCurrencies = _items.Where(item => item.Price.HasValue)
             .Select(item => Currencies.Stored(item.PriceCurrency))
             .Distinct(StringComparer.Ordinal)
@@ -1179,9 +1187,8 @@ else
                 ? CurrencyOptions.DefaultCurrency
                 : PriceCurrencies.FirstOrDefault();
             MinPrice = 0;
+            MaxPrice = PriceCeiling;
         }
-        MaxPrice = PriceCeiling;
-        ApplyBudgetQuery();
     }
 
     private void ApplyBudgetQuery()
@@ -1906,6 +1913,7 @@ else
             _items.Add(savedItem);
         }
 
+        RefreshPriceCurrencies();
         ApplyFiltersAndSort();
         FeedbackMessage = isEditing
             ? UiText.Get("Web.ChangesToSaved", savedItem.Name)
@@ -1998,6 +2006,7 @@ else
         {
             _expandedItemId = null;
         }
+        RefreshPriceCurrencies();
         ApplyFiltersAndSort();
         FeedbackMessage = message;
         _feedbackIsError = isError;

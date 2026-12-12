@@ -124,10 +124,13 @@ public static class ProductImport
             filledDetail = true;
         }
 
-        if (!item.Price.HasValue && string.IsNullOrWhiteSpace(item.PriceCurrency) && price.HasValue)
+        // A currency the person already picked only blocks prices quoted in a different currency.
+        var selectedCurrency = string.IsNullOrWhiteSpace(item.PriceCurrency) ? null : Currencies.Normalize(item.PriceCurrency);
+        var currencyMatches = string.IsNullOrWhiteSpace(item.PriceCurrency) || selectedCurrency == (currency ?? Currencies.Normalize(defaultCurrency));
+        if (!item.Price.HasValue && currencyMatches && price.HasValue)
         {
             item.Price = price;
-            item.PriceCurrency = currency;
+            item.PriceCurrency = currency ?? selectedCurrency;
             filledDetail = true;
         }
 

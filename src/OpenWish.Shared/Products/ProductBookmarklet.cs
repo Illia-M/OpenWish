@@ -29,7 +29,7 @@ public static class ProductBookmarklet
         "j=j||{};" +
         "const g=[].concat(j.image||[])[0],a=d.getElementById('landingImage'),c=d.querySelector('.a-price .a-offscreen');" +
         "const offer=(x,n,cur)=>{if(!x||n>4)return;if(Array.isArray(x)){for(const v of x){const p=offer(v,n+1,cur);if(p)return p}return}" +
-        "const k=x.priceCurrency||cur;for(const v of [x.price,x.lowPrice,x.highPrice]){if(Number(v)>0)return [v,k]}" +
+        "const k=x.priceCurrency||cur;for(const v of [x.price,x.lowPrice,x.highPrice]){if(v!=null&&/[1-9]/.test(String(v)))return [v,k]}" +
         "return offer(x.priceSpecification,n+1,k)||offer(x.offers,n+1)};" +
         "const tag=k=>{const v=m(k+':amount');return v?[v,m(k+':currency')]:null};" +
         "const scope='[itemscope]',prop='[itemprop=priceCurrency]';" +
