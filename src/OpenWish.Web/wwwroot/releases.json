@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.26.0",
+    "date": "2026-12-12",
+    "title": "Share a wishlist with anyone",
+    "summary": "A public link lets people see your gift ideas without an account, and you choose whether guests can reserve gifts.",
+    "highlights": [
+      "Choose Public by link in a wishlist's sharing settings, then copy, preview, or replace the link whenever you like.",
+      "Guests can reserve gifts and mark them as bought from the same browser when you turn those options on; you never see who reserved what.",
+      "Shopping status stays hidden on the public page until a shopper chooses to show it, and private ideas and comments are never shared."
+    ]
+  },
+  {
     "version": "0.25.3",
     "date": "2026-12-12",
     "title": "Account emails keep flowing",

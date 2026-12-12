@@ -4,6 +4,23 @@ All notable user-facing changes to OpenWish are documented here.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-12
+
+### Added
+
+- Wishlists can be shared by public link. People with the link can see the
+  list's shareable gift ideas without an account; private ideas, comments, and
+  the owner's account details stay hidden. Owners can copy, preview, or replace
+  the link, and turning sharing off stops the old link immediately.
+- Owners can let guests reserve gifts and, separately, mark them as bought.
+  Guests manage their reservations from the same browser, other shoppers see an
+  optional first name or nickname, and the list owner never sees who reserved
+  what. Shopping status stays hidden until a shopper chooses to show it.
+
+### Changed
+
+- Wishlist owners can no longer reserve gifts on their own lists.
+
 ## [0.25.3] - 2026-12-12
 
 ### Security
