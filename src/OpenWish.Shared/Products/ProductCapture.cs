@@ -53,7 +53,9 @@ public sealed record ProductCapture
         var name = CleanName(titleHint, storeName) ?? CleanName(title, storeName) ?? CleanName(text, storeName);
         var cleanDescription = ProductLink.CleanDescription(description, name);
         var currency = Currencies.Normalize(priceCurrency);
-        decimal? cleanPrice = ProductLink.TryParsePrice(price, out var parsedPrice, currency ?? defaultCurrency) ? parsedPrice : null;
+        // Drop an amount whose stated currency is unknown rather than relabel it with the default.
+        var currencyIsValid = currency is not null || string.IsNullOrWhiteSpace(priceCurrency);
+        decimal? cleanPrice = currencyIsValid && ProductLink.TryParsePrice(price, out var parsedPrice, currency ?? defaultCurrency) ? parsedPrice : null;
 
         return new ProductCapture
         {

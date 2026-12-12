@@ -50,6 +50,10 @@ public class ProductServiceImportTests
         <meta property='og:price:amount' content='4700'><meta property='og:price:currency' content='JPY'>
         """, "4700", "JPY")]
     [InlineData("""
+        <script type="application/ld+json">{"@type":"Product","offers":{"price":"80","priceCurrency":"ZZZ"}}</script>
+        <meta property='og:price:amount' content='50'><meta property='og:price:currency' content='EUR'>
+        """, "50", "EUR")]
+    [InlineData("""
         <div itemscope itemtype='https://schema.org/Product'>
           <div itemprop='offers' itemscope itemtype='https://schema.org/Offer'>
             <meta itemprop='price' content='21.99'><meta itemprop='priceCurrency' content='UAH'>

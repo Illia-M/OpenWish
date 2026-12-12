@@ -335,6 +335,7 @@ public class WishlistService(IDbContextFactory<ApplicationDbContext> contextFact
         var creationRequestHash = string.IsNullOrWhiteSpace(itemModel.PublicId)
             ? null
             : CreateItemRequestHash(itemModel, requestedCurrency);
+        var replayCurrency = Currencies.Normalize(requestedCurrency) ?? currencies?.DefaultCurrency ?? Currencies.Legacy;
         await using var context = await _contextFactory.CreateDbContextAsync();
         var wishlist = await context.Wishlists.FindAsync(wishlistId)
             ?? throw new KeyNotFoundException($"Wishlist {wishlistId} not found");
@@ -354,7 +355,7 @@ public class WishlistService(IDbContextFactory<ApplicationDbContext> contextFact
                     throw new ArgumentException("The item request key is already in use.");
                 }
 
-                return CreateItemRetryResult(existingItem, itemModel);
+                return CreateItemRetryResult(existingItem, itemModel, replayCurrency);
             }
         }
 
@@ -391,7 +392,7 @@ public class WishlistService(IDbContextFactory<ApplicationDbContext> contextFact
                 !existingItem.Deleted &&
                 string.Equals(existingItem.CreationRequestHash, creationRequestHash, StringComparison.Ordinal))
             {
-                return CreateItemRetryResult(existingItem, itemModel);
+                return CreateItemRetryResult(existingItem, itemModel, replayCurrency);
             }
 
             if (existingItem is not null)
@@ -437,7 +438,8 @@ public class WishlistService(IDbContextFactory<ApplicationDbContext> contextFact
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
     }
 
-    private static WishlistItemModel CreateItemRetryResult(WishlistItem savedItem, WishlistItemModel submittedItem)
+    // A replay echoes what the caller submitted, never the item's current state, which may have become private since.
+    private static WishlistItemModel CreateItemRetryResult(WishlistItem savedItem, WishlistItemModel submittedItem, string? submittedCurrency)
     {
         return new WishlistItemModel
         {
@@ -445,8 +447,8 @@ public class WishlistService(IDbContextFactory<ApplicationDbContext> contextFact
             PublicId = savedItem.PublicId,
             Name = submittedItem.Name,
             Description = submittedItem.Description,
-            Price = savedItem.Price,
-            PriceCurrency = savedItem.Price.HasValue ? Currencies.Stored(savedItem.PriceCurrency) : null,
+            Price = submittedItem.Price,
+            PriceCurrency = submittedItem.Price.HasValue ? submittedCurrency : null,
             Url = submittedItem.Url,
             Image = submittedItem.Image,
             WhereToBuy = submittedItem.WhereToBuy,

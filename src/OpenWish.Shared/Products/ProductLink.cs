@@ -412,7 +412,10 @@ public static partial class ProductLink
                 var separator = lastComma >= 0 ? ',' : '.';
                 var separatorCount = token.Count(character => character == separator);
                 var digitsAfter = token.Length - token.LastIndexOf(separator) - 1;
-                token = separatorCount == 1 && digitsAfter >= 1 && digitsAfter <= (extendedPrecision ? 4 : 2)
+                // A lone comma before three digits groups thousands ("KWD 1,000") whatever the currency's precision.
+                var isDecimal = separatorCount == 1 && digitsAfter >= 1 && digitsAfter <= (extendedPrecision ? 4 : 2) &&
+                                !(separator == ',' && digitsAfter == 3);
+                token = isDecimal
                     ? token.Replace(separator, '.')
                     : token.Replace(separator.ToString(), string.Empty);
             }

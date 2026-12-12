@@ -34,7 +34,8 @@ public static class ProductBookmarklet
         "const tag=k=>{const v=m(k+':amount');return v?[v,m(k+':currency')]:null};" +
         "const scope='[itemscope]',prop='[itemprop=priceCurrency]';" +
         "const micro=()=>{const p=d.querySelector('[itemprop=price],[itemprop=lowPrice]');if(!p)return;" +
-        "const s=p.parentElement.closest(scope),e=s&&Array.from(s.querySelectorAll(prop)).find(e=>e.parentElement.closest(scope)===s);" +
+        "const own=s=>s&&Array.from(s.querySelectorAll(prop)).find(e=>e.parentElement.closest(scope)===s);" +
+        "const s=p.parentElement.closest(scope),o=s&&s.getAttribute('itemprop')==='priceSpecification'&&s.parentElement,e=own(s)||(o&&own(o.closest(scope)));" +
         "return [p.getAttribute('content')||p.getAttribute('value')||p.textContent,e&&(e.getAttribute('content')||e.getAttribute('value')||e.textContent)]};" +
         "const [price,currency]=offer(j.offers,0)||tag('product:price')||tag('og:price')||tag('product:sale_price')||(c?[c.textContent]:null)||micro()||[];" +
         "const p={url:l.href," +

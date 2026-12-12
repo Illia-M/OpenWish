@@ -754,6 +754,12 @@ internal static class ProductPageParser
     private static PagePrice? ReadPrice(string? text, string? currency, string? defaultCurrency)
     {
         var code = Currencies.Normalize(currency);
+        if (code is null && !string.IsNullOrWhiteSpace(currency))
+        {
+            // An amount in an unknown currency must not be relabeled with the instance default.
+            return null;
+        }
+
         return ProductLink.TryParsePrice(text, out var amount, code ?? defaultCurrency) ? new PagePrice(amount, code) : null;
     }
 
