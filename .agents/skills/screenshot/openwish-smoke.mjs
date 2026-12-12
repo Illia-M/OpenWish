@@ -7646,7 +7646,10 @@ async function verifyPublicWishlist(browser, results) {
     await shopper.getByRole("button", { name: "Show shopping status" }).click();
     await shopper.getByRole("button", { name: /Undo bought status.*Ceramic bowl/ }).click();
     await shopper.getByRole("button", { name: /Cancel reservation.*Ceramic bowl/ }).click();
+    await shopper.getByRole("alertdialog").getByRole("button", { name: "Keep reservation" }).waitFor();
+    await shopper.getByRole("button", { name: /Release reservation.*Ceramic bowl/ }).click();
     await shopper.getByRole("button", { name: /Reserve gift.*Ceramic bowl/ }).waitFor();
+    await shopper.getByRole("status").filter({ hasText: "Reservation released." }).waitFor({ state: "attached" });
   } finally {
     await owner.close();
     await guest.close();

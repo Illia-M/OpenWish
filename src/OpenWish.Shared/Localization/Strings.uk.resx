@@ -1440,6 +1440,18 @@
   <data name="PublicWishlist.GuestOptionsHelp" xml:space="preserve">
     <value>Гостям не потрібен обліковий запис. Їхні бронювання приховані від вас.</value>
   </data>
+  <data name="PublicWishlist.BoughtAnnouncement" xml:space="preserve">
+    <value>Подарунок позначено як куплений.</value>
+  </data>
+  <data name="PublicWishlist.CancelledAnnouncement" xml:space="preserve">
+    <value>Бронювання скасовано. Інші покупці можуть зарезервувати цей подарунок.</value>
+  </data>
+  <data name="PublicWishlist.ReservedAnnouncement" xml:space="preserve">
+    <value>Подарунок зарезервовано для вас.</value>
+  </data>
+  <data name="PublicWishlist.UndoBoughtAnnouncement" xml:space="preserve">
+    <value>Позначку про покупку знято. Подарунок і далі зарезервовано для вас.</value>
+  </data>
   <data name="PublicWishlist.Empty" xml:space="preserve">
     <value>У цьому списку поки немає ідей подарунків.</value>
   </data>

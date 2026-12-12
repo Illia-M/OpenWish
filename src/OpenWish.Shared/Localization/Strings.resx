@@ -1440,6 +1440,18 @@
   <data name="PublicWishlist.GuestOptionsHelp" xml:space="preserve">
     <value>Guests don’t need an account. Their reservations stay hidden from you.</value>
   </data>
+  <data name="PublicWishlist.BoughtAnnouncement" xml:space="preserve">
+    <value>Gift marked as bought.</value>
+  </data>
+  <data name="PublicWishlist.CancelledAnnouncement" xml:space="preserve">
+    <value>Reservation released. Other shoppers can reserve this gift.</value>
+  </data>
+  <data name="PublicWishlist.ReservedAnnouncement" xml:space="preserve">
+    <value>Gift reserved for you.</value>
+  </data>
+  <data name="PublicWishlist.UndoBoughtAnnouncement" xml:space="preserve">
+    <value>Bought status removed. The gift is still reserved for you.</value>
+  </data>
   <data name="PublicWishlist.Empty" xml:space="preserve">
     <value>There are no gift ideas on this list yet.</value>
   </data>

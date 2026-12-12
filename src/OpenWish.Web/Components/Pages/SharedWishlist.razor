@@ -42,6 +42,9 @@ else
     else
     {
         <EditForm Model="Input" FormName="shared-wishlist" OnSubmit="HandleShoppingAsync" Enhance>
+            @* Enter in the name field must not trigger the first gift's action, so the default button is disabled. *@
+            <button type="submit" class="shared-default-submit" disabled aria-hidden="true" tabindex="-1"></button>
+            <p class="visually-hidden" role="status" aria-live="polite">@_announcement</p>
             @if (shopping is null)
             {
                 <h2 class="visually-hidden">@UiText.Get("PublicWishlist.Ideas")</h2>
@@ -91,8 +94,11 @@ else
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
     [SupplyParameterFromForm(FormName = "shared-wishlist")] private ShoppingForm Input { get; set; } = new();
 
+    private const string ConfirmCancelCommand = "ConfirmCancel";
     private PublicWishlistView? _view;
     private string? _feedback;
+    private string? _announcement;
+    private string? _confirmCancelId;
     private string SharePath => $"/shared/wishlists/{Token}";
     private string? UserId => HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -111,6 +117,18 @@ else
         if (Input.Command != "show")
         {
             var command = Input.Command?.Split(':', 2);
+            if (command is [ConfirmCancelCommand, var cancelId])
+            {
+                _confirmCancelId = cancelId;
+                _view = await WishlistService.GetAsync(Token, UserId, showShopping: true, browserHash);
+                if (_view is null)
+                {
+                    HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                }
+
+                return;
+            }
+
             if (command is not { Length: 2 } ||
                 !Enum.TryParse<PublicWishlistAction>(command[0], ignoreCase: false, out var action) ||
                 action.ToString() != command[0])
@@ -119,6 +137,17 @@ else
             }
 
             var result = await WishlistService.ApplyAsync(Token, command[1], UserId, browserHash, action, Input.GuestName);
+            if (result == PublicWishlistActionResult.Success)
+            {
+                _announcement = UiText.Get(action switch
+                {
+                    PublicWishlistAction.Reserve => "PublicWishlist.ReservedAnnouncement",
+                    PublicWishlistAction.Buy => "PublicWishlist.BoughtAnnouncement",
+                    PublicWishlistAction.UndoBuy => "PublicWishlist.UndoBoughtAnnouncement",
+                    _ => "PublicWishlist.CancelledAnnouncement"
+                });
+            }
+
             _feedback = result switch
             {
                 PublicWishlistActionResult.Success => null,
@@ -224,9 +253,27 @@ else
                                                 {
                                                     @ActionButton(idea, PublicWishlistAction.Buy, "PublicWishlist.MarkBought", "check-circle", "btn-primary")
                                                 }
-                                                @ActionButton(idea, PublicWishlistAction.Cancel, "PublicWishlist.CancelReservation", "x-circle", "btn-outline-secondary")
+                                                @if (_confirmCancelId != idea.PublicId)
+                                                {
+                                                    <button type="submit" class="btn btn-outline-secondary" name="Input.Command"
+                                                            value="@($"{ConfirmCancelCommand}:{idea.PublicId}")"
+                                                            aria-label="@UiText.Get("PublicWishlist.ItemAction", UiText.Get("PublicWishlist.CancelReservation"), idea.Name)"><OpenWishIcon Name="x-circle" /> @UiText.Get("PublicWishlist.CancelReservation")</button>
+                                                }
                                             }
                                         </div>
+                                        @if (!claim.IsBought && _confirmCancelId == idea.PublicId)
+                                        {
+                                            <div class="alert alert-warning shared-confirm" role="alertdialog"
+                                                 aria-labelledby="release-title-@idea.PublicId" aria-describedby="release-description-@idea.PublicId">
+                                                <p id="release-title-@idea.PublicId" class="fw-semibold mb-1">@UiText.Get("Web.ReleaseThisReservation")</p>
+                                                <p id="release-description-@idea.PublicId" class="mb-2">@UiText.Get("Web.OtherShoppersWillBeAbleToReserveThisItem")</p>
+                                                <div class="public-idea-actions">
+                                                    <button type="submit" class="btn btn-secondary" name="Input.Command" value="show"
+                                                            autofocus>@UiText.Get("Web.KeepReservation")</button>
+                                                    @ActionButton(idea, PublicWishlistAction.Cancel, "Web.ReleaseReservation", "x-circle", "btn-danger")
+                                                </div>
+                                            </div>
+                                        }
                                     }
                                 }
                                 else if (shopping.CanReserve)

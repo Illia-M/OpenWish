@@ -109,12 +109,16 @@ public sealed class PublicWishlistAccessTests(OpenWishAppFactory factory)
 
         var shop = await PostShoppingAsync(shopper, link, preview, "show");
         Assert.Contains($"Reserve:{item.PublicId}", shop);
+        Assert.True(shop.IndexOf("class=\"shared-default-submit\" disabled", StringComparison.Ordinal) <
+            shop.IndexOf($"Reserve:{item.PublicId}", StringComparison.Ordinal),
+            "A disabled default button must come first so Enter in the name field cannot reserve a gift.");
         var spoofed = await PostShoppingAsync(shopper, link, shop, $"Reserve:{item.PublicId}", "Nova\u202Etseug");
         Assert.Contains("Enter a first name or nickname", spoofed);
         Assert.DoesNotContain("data-shopping-status=", spoofed);
         var claimed = await PostShoppingAsync(shopper, link, spoofed, $"Reserve:{item.PublicId}", "  Nova Guest  ");
         Assert.Contains("data-shopping-status=\"reserved\"", claimed);
         Assert.Contains("By you", claimed);
+        Assert.Contains("Gift reserved for you.", claimed);
         var bought = await PostShoppingAsync(shopper, link, claimed, $"Buy:{item.PublicId}");
         Assert.Contains("data-shopping-status=\"bought\"", bought);
         var otherPreview = await ReadPageAsync(await other.Client.GetAsync(link));
@@ -146,7 +150,11 @@ public sealed class PublicWishlistAccessTests(OpenWishAppFactory factory)
         var undone = await PostShoppingAsync(shopper, link, reopened, $"UndoBuy:{item.PublicId}");
         Assert.Contains("data-shopping-status=\"reserved\"", undone);
         Assert.DoesNotContain($"Buy:{item.PublicId}", undone);
-        var cancelled = await PostShoppingAsync(shopper, link, undone, $"Cancel:{item.PublicId}");
+        var confirming = await PostShoppingAsync(shopper, link, undone, $"ConfirmCancel:{item.PublicId}");
+        Assert.Contains("role=\"alertdialog\"", confirming);
+        Assert.Contains("data-shopping-status=\"reserved\"", confirming);
+        var cancelled = await PostShoppingAsync(shopper, link, confirming, $"Cancel:{item.PublicId}");
+        Assert.Contains("Reservation released.", cancelled);
         Assert.DoesNotContain("data-shopping-status=", cancelled);
         Assert.DoesNotContain("Reserve:", cancelled);
     }
