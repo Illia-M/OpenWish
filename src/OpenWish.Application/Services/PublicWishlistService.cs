@@ -84,10 +84,11 @@ public sealed class PublicWishlistService(IDbContextFactory<ApplicationDbContext
         await using var transaction = context.Database.IsRelational()
             ? await context.Database.BeginTransactionAsync()
             : null;
-        // Hold the list settings and the item stable across both authorization and the write.
+        // Hold the list settings and the item stable across both authorization and the write. NO KEY UPDATE
+        // still blocks settings changes but lets foreign-key checks from other writers share the row.
         var lists = transaction is not null
             ? context.Wishlists.FromSql(
-                $"""SELECT * FROM "Wishlists" WHERE "PublicShareToken" = {token} FOR UPDATE""")
+                $"""SELECT * FROM "Wishlists" WHERE "PublicShareToken" = {token} FOR NO KEY UPDATE""")
             : context.Wishlists.AsQueryable();
         var wishlist = await lists.SingleOrDefaultAsync(w =>
             w.PublicShareToken == token && !w.Deleted && !w.IsArchived && !w.IsPrivate && !w.IsFriendsOnly);

@@ -7622,7 +7622,8 @@ async function verifyPublicWishlist(browser, results) {
     await shopper.locator('[data-shopping-status="reserved"]').getByText("By you").waitFor();
     await shopper.getByRole("button", { name: /Mark as bought.*Ceramic bowl/ }).click();
     await shopper.locator('[data-shopping-status="bought"]').waitFor();
-    await shopper.screenshot({ path: path.join(evidenceDirectory, "public-wishlist-mobile.png"), fullPage: true });
+    await shopper.locator('[data-shopping-status="bought"]').scrollIntoViewIfNeeded();
+    await shopper.screenshot({ path: path.join(evidenceDirectory, "public-wishlist-mobile.png") });
 
     const other = await otherGuest.newPage();
     await other.goto(link);
@@ -7640,7 +7641,7 @@ async function verifyPublicWishlist(browser, results) {
     if (await preview.locator("[data-shopping-status]").count() || await preview.getByRole("button", { name: "Show shopping status" }).count()) {
       throw new Error("The signed-in owner could view shopping details.");
     }
-    await preview.screenshot({ path: path.join(evidenceDirectory, "public-wishlist-preview.png"), fullPage: true });
+    await preview.screenshot({ path: path.join(evidenceDirectory, "public-wishlist-preview.png") });
 
     await shopper.reload();
     await shopper.getByRole("button", { name: "Show shopping status" }).click();
