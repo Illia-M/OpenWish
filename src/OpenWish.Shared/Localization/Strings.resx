@@ -1431,6 +1431,15 @@
   <data name="PublicWishlist.CouldNotLoadLink" xml:space="preserve">
     <value>The public link is unavailable. Try again.</value>
   </data>
+  <data name="PublicWishlist.Eyebrow" xml:space="preserve">
+    <value>Shared wishlist</value>
+  </data>
+  <data name="PublicWishlist.Lead" xml:space="preserve">
+    <value>Browse these gift ideas. You don’t need an account.</value>
+  </data>
+  <data name="PublicWishlist.GuestOptionsHelp" xml:space="preserve">
+    <value>Guests don’t need an account. Their reservations stay hidden from you.</value>
+  </data>
   <data name="PublicWishlist.Empty" xml:space="preserve">
     <value>There are no gift ideas on this list yet.</value>
   </data>

@@ -197,15 +197,19 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+    // Guest reservation changes get a tighter budget than page views so one visitor cannot claim a whole list at once.
     options.AddPolicy("public-wishlist", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+    {
+        var isWrite = HttpMethods.IsPost(context.Request.Method);
+        return RateLimitPartition.GetFixedWindowLimiter(
+            $"{(isWrite ? "write" : "read")}:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 60,
+                PermitLimit = isWrite ? 20 : 60,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
-            }));
+            });
+    });
     options.AddPolicy("authentication", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",

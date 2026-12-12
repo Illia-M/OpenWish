@@ -1,28 +1,281 @@
-.public-guest-name {
-    max-width: 24rem;
+.shared-wishlist {
+    overflow-wrap: anywhere;
 }
 
+.shared-wishlist ::deep .ow-icon {
+    flex: 0 0 auto;
+}
+
+.shared-wishlist .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+}
+
+/* Header */
+.shared-hero {
+    max-width: 48rem;
+    margin-bottom: 2rem;
+}
+
+.shared-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-link);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.shared-hero h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+}
+
+.shared-hero-icon {
+    margin-right: 0.25rem;
+}
+
+.shared-lead {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.shared-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--color-info-border, var(--color-border));
+    border-radius: 12px;
+    background: var(--color-info-bg, var(--color-surface-alt));
+    color: var(--color-info-text, var(--color-text));
+    font-weight: 600;
+}
+
+/* Spoiler gate and shopping panel */
+.shared-gate,
+.shared-shopping {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-border-muted);
+    border-radius: 16px;
+    background: var(--color-surface-alt);
+}
+
+.shared-gate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.shared-gate p {
+    flex: 1 1 16rem;
+    max-width: none;
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.shared-gate-mark,
+.shared-state-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-link);
+}
+
+.shared-gate .btn {
+    margin-left: auto;
+}
+
+.shared-shopping-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.shared-shopping-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.shared-hide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-weight: 700;
+}
+
+.shared-guest-name {
+    max-width: 28rem;
+}
+
+.shared-guest-name .form-label {
+    font-weight: 700;
+}
+
+.shared-muted {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.shared-feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Gift ideas */
 .public-ideas {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    margin: 0;
 }
 
 .public-idea {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    overflow-wrap: anywhere;
+    border: 1px solid var(--color-border-muted);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
 }
 
 .public-idea img {
     width: 100%;
     height: 12rem;
     object-fit: contain;
+    background: var(--color-surface-alt);
+}
+
+.public-idea-body {
+    flex: 1 1 auto;
+    padding: 1rem 1.25rem;
+}
+
+.public-idea-body h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.public-idea-body p {
+    margin: 0 0 0.5rem;
+}
+
+.public-idea-price {
+    font-weight: 700;
 }
 
 .public-idea-description {
+    color: var(--color-text-muted);
     white-space: pre-wrap;
 }
 
+.public-idea-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.public-idea-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    font-weight: 700;
+}
+
 .public-idea-shopping:not(:empty) {
-    margin-top: 1rem;
+    padding: 0.85rem 1.25rem 1rem;
+    border-top: 1px solid var(--color-border-muted);
+    background: var(--color-surface-alt);
+}
+
+.public-idea-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.shared-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.6rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.shared-status-bought,
+.shared-status-mine {
+    border-color: var(--color-success-border);
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+/* Unavailable and empty states */
+.shared-state {
+    max-width: 40rem;
+    margin: 2rem auto;
+    text-align: center;
+}
+
+.shared-state .shared-state-mark {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border-radius: 16px;
+}
+
+.shared-state .shared-state-mark ::deep svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+.shared-state h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.shared-empty {
+    padding: 2rem 1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: 16px;
+}
+
+@media (max-width: 640px) {
+    .public-idea-actions .btn {
+        flex: 1 1 100%;
+    }
 }

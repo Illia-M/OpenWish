@@ -1431,6 +1431,15 @@
   <data name="PublicWishlist.CouldNotLoadLink" xml:space="preserve">
     <value>Публічне посилання недоступне. Спробуйте ще раз.</value>
   </data>
+  <data name="PublicWishlist.Eyebrow" xml:space="preserve">
+    <value>Спільний список бажань</value>
+  </data>
+  <data name="PublicWishlist.Lead" xml:space="preserve">
+    <value>Перегляньте ці ідеї подарунків. Обліковий запис не потрібен.</value>
+  </data>
+  <data name="PublicWishlist.GuestOptionsHelp" xml:space="preserve">
+    <value>Гостям не потрібен обліковий запис. Їхні бронювання приховані від вас.</value>
+  </data>
   <data name="PublicWishlist.Empty" xml:space="preserve">
     <value>У цьому списку поки немає ідей подарунків.</value>
   </data>

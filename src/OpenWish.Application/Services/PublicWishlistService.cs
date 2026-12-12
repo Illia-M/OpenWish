@@ -127,7 +127,7 @@ public sealed class PublicWishlistService(IDbContextFactory<ApplicationDbContext
             }
 
             guestName = guestName?.Trim();
-            if (guestName is { Length: > GuestNameMaxLength } || guestName?.Any(char.IsControl) == true)
+            if (guestName is { Length: > GuestNameMaxLength } || guestName?.Any(IsUnsafeNameCharacter) == true)
             {
                 return PublicWishlistActionResult.InvalidName;
             }
@@ -178,6 +178,10 @@ public sealed class PublicWishlistService(IDbContextFactory<ApplicationDbContext
 
         return PublicWishlistActionResult.Success;
     }
+
+    // Control and bidirectional override characters could hide or reorder the name other shoppers see.
+    private static bool IsUnsafeNameCharacter(char c) =>
+        char.IsControl(c) || c is >= '\u202A' and <= '\u202E' or >= '\u2066' and <= '\u2069' or '\u200E' or '\u200F';
 
     private static bool IsToken(string? token) => token is { Length: 64 } && token.All(char.IsAsciiHexDigit);
 

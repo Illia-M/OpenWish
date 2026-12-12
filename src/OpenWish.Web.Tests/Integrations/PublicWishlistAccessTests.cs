@@ -109,7 +109,10 @@ public sealed class PublicWishlistAccessTests(OpenWishAppFactory factory)
 
         var shop = await PostShoppingAsync(shopper, link, preview, "show");
         Assert.Contains($"Reserve:{item.PublicId}", shop);
-        var claimed = await PostShoppingAsync(shopper, link, shop, $"Reserve:{item.PublicId}", "  Nova Guest  ");
+        var spoofed = await PostShoppingAsync(shopper, link, shop, $"Reserve:{item.PublicId}", "Nova\u202Etseug");
+        Assert.Contains("Enter a first name or nickname", spoofed);
+        Assert.DoesNotContain("data-shopping-status=", spoofed);
+        var claimed = await PostShoppingAsync(shopper, link, spoofed, $"Reserve:{item.PublicId}", "  Nova Guest  ");
         Assert.Contains("data-shopping-status=\"reserved\"", claimed);
         Assert.Contains("By you", claimed);
         var bought = await PostShoppingAsync(shopper, link, claimed, $"Buy:{item.PublicId}");

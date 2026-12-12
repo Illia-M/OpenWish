@@ -154,6 +154,7 @@
         {
             <fieldset class="mb-3">
                 <legend class="form-label fs-6">@UiText.Get("PublicWishlist.GuestOptions")</legend>
+                <p class="form-text mt-0 mb-2">@UiText.Get("PublicWishlist.GuestOptionsHelp")</p>
                 <div class="form-check">
                     <InputCheckbox id="allow-guest-reservations" class="form-check-input"
                                    @bind-Value="Model.AllowGuestReservations" @bind-Value:after="UpdateGuestPurchases" />

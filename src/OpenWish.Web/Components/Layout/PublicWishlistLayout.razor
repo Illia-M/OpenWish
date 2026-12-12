@@ -1,6 +1,13 @@
 @inherits LayoutComponentBase
 
-<main class="container py-4">
-    <a class="d-inline-block mb-4 fw-semibold text-decoration-none" href="/">OpenWish</a>
-    @Body
-</main>
+<div class="public-shell">
+    <header class="public-shell-header">
+        <a class="public-shell-brand" href="/" aria-label="@UiText.Get("Web.OpenWishHome")">
+            <img src="icons/app/openwish-app.svg" alt="" width="32" height="32" />
+            <span>OpenWish</span>
+        </a>
+    </header>
+    <main class="public-shell-main">
+        @Body
+    </main>
+</div>
