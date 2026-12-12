@@ -115,7 +115,7 @@ public sealed class CurrencyIntegrationTests(OpenWishAppFactory factory)
         var migrator = db.GetService<IMigrator>();
         try
         {
-            await migrator.MigrateAsync("20261204100957_LocalizeNotificationText");
+            await migrator.MigrateAsync("20261211063843_AddPublicWishlistSharing");
             await db.Database.ExecuteSqlRawAsync("""
                 INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "EmailConfirmed", "LockoutEnabled", "PhoneNumberConfirmed", "TwoFactorEnabled")
                 VALUES ('migration-test', 0, true, false, false, false);

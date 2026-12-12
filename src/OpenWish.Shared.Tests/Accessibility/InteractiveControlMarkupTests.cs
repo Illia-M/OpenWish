@@ -325,7 +325,7 @@ public class InteractiveControlMarkupTests
         Assert.Contains("<th>Budget</th>", listMarkup, StringComparison.Ordinal);
         Assert.Contains("budget-status-within", styles, StringComparison.Ordinal);
         Assert.Contains("budget-status-over", styles, StringComparison.Ordinal);
-        Assert.Contains("MaximumAmount = 10_000_000m", budget, StringComparison.Ordinal);
+        Assert.Contains("MaximumAmount = Currencies.MaximumAmount", budget, StringComparison.Ordinal);
         Assert.Contains("NumberStyles.AllowLeadingWhite", budget, StringComparison.Ordinal);
     }
 
