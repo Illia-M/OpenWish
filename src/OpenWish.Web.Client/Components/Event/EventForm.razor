@@ -89,8 +89,14 @@
         <div class="col-md-6">
             <label for="budget" class="form-label fw-bold">@BudgetLabel <span class="text-muted fw-normal">@UiText.Get("Web.Optional")</span></label>
             <div class="input-group event-budget-input">
-                <span class="input-group-text" id="budget-currency">@(BudgetCurrency == Currencies.Legacy ? "$" : BudgetCurrency)</span>
-                <InputNumber id="budget" class="form-control" inputmode="decimal" aria-describedby="budget-currency" step="@Currencies.Step(BudgetCurrency)"
+                <InputSelect id="budget-currency" class="form-select budget-currency" aria-label="@UiText.Get("Money.BudgetCurrency")"
+                             @bind-Value="BudgetCurrency" @bind-Value:after="ClearBudgetError">
+                    @foreach (var currencyCode in Currencies.Codes)
+                    {
+                        <option value="@currencyCode">@currencyCode</option>
+                    }
+                </InputSelect>
+                <InputNumber id="budget" class="form-control" inputmode="decimal" min="0" step="@Currencies.Step(BudgetCurrency)"
                              placeholder="50" @bind-Value="@Model!.Budget" @bind-Value:after="ClearBudgetError" />
             </div>
             <ValidationMessage For="@(() => Model.Budget)" class="text-danger" />
@@ -187,7 +193,11 @@
 
     private void ClearBudgetError() => _budgetError = null;
 
-    private string BudgetCurrency => Model?.BudgetCurrency ?? CurrencyOptions.DefaultCurrency;
+    private string BudgetCurrency
+    {
+        get => Model?.BudgetCurrency ?? CurrencyOptions.DefaultCurrency;
+        set => Model!.BudgetCurrency = value;
+    }
     private string BudgetLabel => Model?.IsGiftExchange == true ? UiText.Get("Web.SuggestedBudgetPerGift") : UiText.Get("Web.SuggestedBudget");
 
     private void SelectGiftExchange()

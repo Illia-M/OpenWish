@@ -246,7 +246,7 @@ public class EventService(
         // Gift-exchange invitees choose between an account and private no-account access.
         eventModel.AllowGuestParticipants = eventModel.IsGiftExchange && eventModel.AllowGuestParticipants != false;
         var eventEntity = eventModel.ToEntity(creator);
-        eventEntity.BudgetCurrency = Currencies.Save(eventModel.Budget, null, _defaultCurrency);
+        eventEntity.BudgetCurrency = Currencies.Save(eventModel.Budget, eventModel.BudgetCurrency, _defaultCurrency);
         eventEntity.CreatedOn = DateTimeOffset.UtcNow;
 
         context.Events.Add(eventEntity);
@@ -518,7 +518,7 @@ public class EventService(
                 guest.GuestEmailSentOn = null;
             }
         }
-        existingEvent.BudgetCurrency = Currencies.Save(eventModel.Budget, null,
+        existingEvent.BudgetCurrency = Currencies.Save(eventModel.Budget, eventModel.BudgetCurrency,
             existingEvent.Budget.HasValue ? Currencies.Stored(existingEvent.BudgetCurrency) : _defaultCurrency);
         eventModel.ApplyTo(existingEvent);
         existingEvent.UpdatedOn = DateTimeOffset.UtcNow;

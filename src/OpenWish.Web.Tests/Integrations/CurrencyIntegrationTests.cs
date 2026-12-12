@@ -47,6 +47,20 @@ public sealed class CurrencyIntegrationTests(OpenWishAppFactory factory)
         Assert.True(eventResponse.IsSuccessStatusCode, await eventResponse.Content.ReadAsStringAsync());
         Assert.Equal("UAH", (await eventResponse.Content.ReadFromJsonAsync<EventModel>())?.BudgetCurrency);
 
+        using var chosenResponse = await owner.Client.PostAsJsonAsync("api/events", new EventModel
+        {
+            Name = "Chosen currency",
+            Date = DateTimeOffset.UtcNow.AddDays(1),
+            Budget = 75m,
+            BudgetCurrency = "eur",
+            EventUsers = []
+        });
+        var chosen = await chosenResponse.Content.ReadFromJsonAsync<EventModel>();
+        Assert.Equal("EUR", chosen?.BudgetCurrency);
+        // Reads drop the column's four-place padding so edit forms show 75, not 75.0000.
+        var reloaded = await owner.Client.GetStringAsync($"api/events/{chosen!.PublicId}");
+        Assert.Contains("\"budget\":75,", reloaded, StringComparison.Ordinal);
+
         var app = new FakeConnectedApp(OpenWishAppFactory.Studio, () => configured.CreateClient(browserOptions));
         var callback = await owner.ApproveAsync(app.BuildAuthorizeUrl(), [list.PublicId]);
         await app.ExchangeAsync(app.ReadCallback(callback));

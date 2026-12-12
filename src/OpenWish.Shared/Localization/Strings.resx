@@ -7044,6 +7044,9 @@
   <data name="Money.PriceCurrency" xml:space="preserve">
     <value>Price currency</value>
   </data>
+  <data name="Money.BudgetCurrency" xml:space="preserve">
+    <value>Budget currency</value>
+  </data>
   <data name="Money.FilterCurrency" xml:space="preserve">
     <value>Currency for price range</value>
   </data>

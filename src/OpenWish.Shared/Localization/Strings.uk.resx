@@ -7044,6 +7044,9 @@
   <data name="Money.PriceCurrency" xml:space="preserve">
     <value>Валюта ціни</value>
   </data>
+  <data name="Money.BudgetCurrency" xml:space="preserve">
+    <value>Валюта бюджету</value>
+  </data>
   <data name="Money.FilterCurrency" xml:space="preserve">
     <value>Валюта діапазону цін</value>
   </data>
